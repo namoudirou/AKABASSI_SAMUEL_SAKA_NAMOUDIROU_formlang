@@ -1,0 +1,73 @@
+\documentclass[11pt,a4paper]{report}
+
+% encodage & langue
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+
+% graphisme / maths / utilitaires
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\graphicspath{{images/}} % dossier des images
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\tiny \leftmark}
+\fancyhead[R]{\scriptsize \rightmark}
+\fancyfoot[C]{\thepage}
+
+% style des titres de chapitre
+\usepackage[Lenny]{fncychap}
+
+% listes, tableaux, etc.
+\usepackage{tocloft}
+\setlength{\cftbeforechapskip}{6pt}
+
+%% glossaire
+%\usepackage[acronym,toc]{glossaries}
+%\makeglossaries
+%\printglossaries
+
+% commandes utiles
+\newcommand{\ReportTitle}{Rapport de projet -- Master 1 : formlang}
+\newcommand{\University}{IFRI - UAC}
+\newcommand{\Year}{2025--2026}
+
+% =====================
+\begin{document}
+% =====================
+
+% ===== page de garde =====
+\include{page-de-garde}
+
+% ===== sommaire & préliminaires =====
+\pagenumbering{roman}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\cleardoublepage
+
+% ===== chapitres =====
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\include{resume}
+\setcounter{chapter}{0}
+\include{jour-1}
+\include{jour-2}
+%\include{jour-3}
+%\include{jour-4}
+%\include{jour-5}
+%\include{difficultes-et-choix}
+%\include{repartition-du-travail}
+%\include{annexe}
+
+\end{document}

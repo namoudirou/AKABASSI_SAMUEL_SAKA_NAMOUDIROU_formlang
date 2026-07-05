@@ -1,0 +1,91 @@
+
+\chapter{Hors-contexte (Jour 2)}
+
+\section{Preuve de non-régularité de $D = \{[^n]^n \mid n \ge 0\}$ (pompage)}
+
+\textbf{Énoncé du lemme.} Si $L$ est régulier, il existe $p \ge 1$ (la ``constante de pompage'') tel que tout mot $w \in L$ avec $|w| \ge p$ peut se découper en $w = xyz$ avec $|xy| \le p$, $y \neq \varepsilon$, et $xy^iz \in L$ pour tout $i \ge 0$.
+
+\textbf{Supposons par l'absurde que $D$ soit régulier.} Soit $p$ la constante donnée par le lemme. Choisissons $w = [^p]^p$ (bien dans $D$, et $|w| = 2p \ge p$).
+
+Le lemme nous garantit une découpe $w = xyz$ avec $|xy| \le p$ et $y \neq \varepsilon$. Comme les $p$ premiers caractères de $w$ sont tous des $[$, et que $|xy| \le p$, le bloc $xy$ est entièrement contenu dans la zone des $[$. Donc $y$ est composé uniquement de $[$ : $y = [^k$ avec $k \ge 1$ (puisque $y \neq \varepsilon$).
+
+\textbf{Discussion de toutes les découpes admissibles.} Peu importe où exactement $x$ et $y$ se coupent à l'intérieur des $p$ premiers $[$ (il y a plusieurs découpes possibles), la conclusion est toujours la même : $y$ ne contient que des $[$, jamais de $]$, parce que la frontière $|xy|\le p$ nous interdit d'atteindre le premier $]$ (qui est à la position $p+1$).
+
+Pompons avec $i = 2$ :
+\[
+xy^2z = [^{p+k}]^p
+\]
+
+Ce mot a $p+k$ symboles $[$ et seulement $p$ symboles $]$, avec $k \ge 1$. Donc $xy^2z \notin D$ (le nombre de $[$ ne correspond plus au nombre de $]$).
+
+\textbf{Contradiction} avec le lemme, qui exigeait $xy^2z \in D$. Donc $D$ n'est pas régulier. $\blacksquare$
+
+\textbf{Conséquence pour le projet.} Le \texttt{SingularityDetector} du jour 1 est un AFD, donc il ne reconnaît que des langages réguliers. Il ne peut donc pas, à lui seul, vérifier qu'une imbrication de délimiteurs est bien formée — un automate fini n'a pas la mémoire nécessaire pour ``compter'' une profondeur non bornée. C'est exactement pour ça qu'on introduit la pile (PDA) au jour 2 : elle offre une mémoire non bornée, ce qui manque structurellement à l'AFD.
+
+
+
+\section{Grammaire pour les prompts bien parenthésés}
+
+On travaille sur $\Sigma_3 = \{a, o, r, [, ], (, )\}$, avec $a$, $o$, $r$ libres entre les délimiteurs.
+
+\[
+\begin{aligned}
+	S &\to S\,S \\
+	S &\to [\,S\,] \\
+	S &\to (\,S\,) \\
+	S &\to a \mid o \mid r \\
+	S &\to \varepsilon
+\end{aligned}
+\]
+
+\textbf{Exemple de dérivation} pour le mot \texttt{([a]r)} :
+
+\[
+S \Rightarrow (\,S\,) \Rightarrow (\,S\,S\,) \Rightarrow (\,[\,S\,]\,S\,) \Rightarrow (\,[\,a\,]\,S\,) \Rightarrow (\,[\,a\,]\,r\,)
+\]
+
+À chaque étape on réécrit le $S$ le plus à gauche : d'abord on entoure de $( )$, puis on découpe le contenu en deux morceaux ($S\,S$), le premier devient $[a]$, le second devient $r$.
+
+\section{Ambiguïté et désambiguïsation}
+
+\textbf{Oui, $G$ est ambiguë.} La règle $S \to S\,S$ ne dit pas comment associer les concaténations : pour un mot comme \texttt{aaa}, on peut le découper en $(a)(aa)$ ou en $(aa)(a)$, ce qui donne deux arbres de dérivation différents.
+
+\textbf{Arbre 1} — associativité à droite, $a \cdot (a \cdot a)$ :
+
+\[
+S \to S\,S \to a\,S \to a\,(S\,S) \to a\,(a\,a)
+\]
+
+\textbf{Arbre 2} — associativité à gauche, $(a \cdot a) \cdot a$ :
+
+\[
+S \to S\,S \to (S\,S)\,S \to (a\,a)\,a
+\]
+
+Les deux arbres produisent le même mot \texttt{aaa} mais avec une structure de regroupement différente $\Rightarrow$ $G$ est bien ambiguë.
+
+\textbf{Grammaire non ambiguë équivalente.} On force une structure ``liste'' : un $S$ est soit un seul terme $T$, soit un terme suivi d'un $S$ (associativité à droite imposée, plus de choix possible) :
+
+\[
+\begin{aligned}
+	S &\to T\,S \mid T \\
+	T &\to [\,S\,] \mid (\,S\,) \mid a \mid o \mid r \mid \varepsilon
+\end{aligned}
+\]
+
+Avec cette grammaire, un mot comme \texttt{aaa} n'a plus qu'une seule dérivation possible : à chaque étape, $S \to T\,S$ consomme obligatoirement un seul terme $T$ à gauche avant de continuer, il n'y a plus de choix arbitraire sur où couper. On garde exactement le même langage engendré (mêmes prompts bien parenthésés), mais sans ambiguïté.
+
+
+
+\section{Bonus : reconnaissance par CYK}
+
+\textbf{Fichier :} \textit{formlang/cfg.py}, \textbf{fonctions} \textit{cyk\_accepts(cfg, word)} et \texttt{balanced\_cfg\_cnf()}.
+
+\textbf{Test :} \texttt{tests/test\_bonus.py::test\_cyk\_reconnait\_mots\_equilibres}.
+
+CYK a besoin d'une grammaire en forme normale de Chomsky (chaque règle du
+type $A \to a$ ou $A \to BC$), ce que \texttt{balanced\_cfg()} n'est pas telle quelle
+(à cause des règles $S \to [S]$ et $S \to (S)$ qui mélangent terminal et
+non-terminal). On a donc écrit à la main une version CNF équivalente,
+\texttt{balanced\_cfg\_cnf()}, plutôt que d'implémenter une conversion CFG $\to$ CNF
+générique.

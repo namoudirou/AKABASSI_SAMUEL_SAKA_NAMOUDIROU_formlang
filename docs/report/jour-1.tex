@@ -1,0 +1,114 @@
+\chapter{Étage régulier \& transducteurs (Jour 1)}
+
+\section{Expression régulière pour \texorpdfstring{$L_1$}{L1}}
+
+On cherche les mots sur $\Sigma = \{a, o, r\}$ contenant le facteur \textit{or}. Les lettres avant et après peuvent être n'importe quoi provenant de l'alphabet.
+\begin{itemize}
+	\item \textbf{Expression régulière :} $(a|o|r)^*or(a|o|r)^*$
+	\item \textbf{Justification :} Tout mot qui correspond à cette expression régulière s'écrit $w = x \cdot or \cdot y$ avec $x, y \in \{a, o, r\}^*$ quelconques. Il contient donc nécessairement le facteur littéral << or >>.
+\end{itemize}
+
+Réciproquement, si $w$ contient << or >> quelque part, on découpe $w$ à la première occurrence : $w = x \cdot or \cdot y$. La chaîne correspond alors à l'expression régulière.
+
+Comme $x$ et $y$ ne sont soumis à aucune contrainte (ils peuvent être n'importe quelle chaîne sur $\Sigma = \{a, o, r\}$), l'expression régulière n'exclut ni n'ajoute aucun mot : elle capture exactement $L_1$, ni plus ni moins.
+
+
+
+\section{AFN, Déterminisation et Minimisation}
+
+\subsection{L'AFN naturel}
+
+\begin{itemize}
+	\item \textbf{États :} $\{q_0, q_1, q_2\}$ avec $q_0$ initial et $q_2$ final.
+	\item \textbf{Transitions :}
+	\begin{itemize}
+		\item En $q_0$, on boucle sur toutes les lettres $a, o, r$ (on cherche le motif).
+		\item En $q_0$, si on voit un $o$, on peut aussi << deviner >> que le motif commence et aller en $q_1$.
+		\item En $q_1$, si on voit un $r$, on va en $q_2$.
+		\item En $q_2$ (état absorbant / final), on boucle sur $a, o, r$.
+	\end{itemize}
+\end{itemize}
+
+La figure \ref{fig:jour1-dessin-afn} ci-dessous présente le dessin de l'AFN.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.6\textwidth]{images/jour-1/dessin-afn.png}
+	\caption{Dessin de l'AFN}
+	\label{fig:jour1-dessin-afn}
+\end{figure}
+
+
+\subsection{Table de déterminisation (Sous-ensembles)}
+
+En suivant la méthode des sous-ensembles à partir de $q_0$ :
+
+\begin{table}[h!]
+	\centering
+	\begin{tabular}{lllll}
+		\toprule
+		\textbf{État AFD} & \textbf{sur $a$} & \textbf{sur $o$} & \textbf{sur $r$} & \textbf{Remarque} \\
+		\midrule
+		$S_0 = \{q_0\}$ & $\{q_0\}$ & $\{q_0, q_1\}$ & $\{q_0\}$ & Initial \\
+		$S_1 = \{q_0, q_1\}$ & $\{q_0\}$ & $\{q_0, q_1\}$ & $\{q_0, q_2\}$ & Armé \\
+		$S_2 = \{q_0, q_2\}$ & $\{q_0, q_2\}$ & $\{q_0, q_1, q_2\}$ & $\{q_0, q_2\}$ & Accepteur (contient $\{q_2\}$) \\
+		$S_3 = \{q_0, q_1, q_2\}$ & $\{q_0, q_2\}$ & $\{q_0, q_1, q_2\}$ & $\{q_0, q_2\}$ & Accepteur (contient $\{q_2\}$) \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+
+\subsection{Minimisation et AFD final}
+
+Après application de l'algorithme de Moore, on remarque que les états composants $S_2$ et $S_3$ se comportent exactement de la même manière (ils restent dans le bloc des états acceptants peu importe la lettre lue). Ils fusionnent en un unique état final $C$.
+
+En renommant $S_0 \rightarrow A$, $S_1 \rightarrow B$, et $S_2, S_3 \rightarrow C$, on obtient l'AFD minimum à 3 états :
+\begin{itemize}
+	\item \textbf{Nombre d'états :} 3 ($A, B, C$)
+	\item \textbf{Table des transitions de l'AFD minimal :}
+\end{itemize}
+
+\begin{table}[h!]
+	\centering
+	\begin{tabular}{lllll}
+		\toprule
+		\textbf{État actuel} & \textbf{lettre $a$} & \textbf{lettre $o$} & \textbf{lettre $r$} & \textbf{Statut} \\
+		\midrule
+		$A$ & $A$ & $B$ & $A$ & Initial \\
+		$B$ & $A$ & $B$ & $C$ & Non-final (<< armé >>) \\
+		$C$ & $C$ & $C$ & $C$ & Final / Absorbant \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+La figure \ref{fig:jour1-dessin-afd} ci-dessous présente le dessin de l'AFD minimal.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.6\textwidth]{images/jour-1/dessin-afd.png}
+	\caption{Dessin de l'AFD minimal}
+	\label{fig:jour1-dessin-afd}
+\end{figure}
+
+
+
+\section{Analyse de \texorpdfstring{$L_1'$}{L1'} (sous-séquence vs facteur)}
+
+\textbf{Expression régulière pour $L_1'$ :} $(a|o|r)^*o(a|o|r)^*r(a|o|r)^*$
+
+\textbf{Différence avec $L_1$ :} Dans $L_1$, $o$ et $r$ doivent être consécutifs (c'est un facteur). Dans $L_1'$, $o$ doit juste apparaître avant $r$, peu importe s'il y a d'autres lettres entre les deux (c'est une sous-séquence).
+
+Par exemple, le mot \textit{aorar} appartient à $L_1$ et $L_1'$. Le mot \textit{oar} appartient à $L_1'$ mais pas à $L_1$.
+
+\textbf{Inclusion :} On a bien $L_1 \subseteq L_1'$ car si $o$ et $r$ sont collés, $o$ est par définition situé avant $r$. Tout mot contenant le facteur \textit{or} contient donc la sous-séquence \textit{o...r}.
+
+
+
+\section{Bonus : construction de Thompson}
+
+\textbf{Fichier :} \textit{formlang/regex.py}, \textbf{fonction} \textit{thompson}.
+
+\textbf{Test :} \textit{tests/test\_bonus.py::test\_thompson\_equivalent\_a\_contains\_or}.
+
+\textbf{Rôle :} Vérifie que le NFA construit à partir de la regex de Q1.1 accepte
+exactement les mêmes mots que le SingularityDetector.
