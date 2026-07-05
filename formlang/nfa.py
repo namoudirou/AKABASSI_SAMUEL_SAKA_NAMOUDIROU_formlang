@@ -41,7 +41,6 @@ class NFA:
     # ----- à compléter --------------------------------------------------------
     def to_dfa(self) -> DFA:
         # TODO (E1.3) : construction des sous-ensembles.
-        #raise NotImplementedError("NFA.to_dfa — à compléter (E1.3)")
         init_state = self._eps_closure(frozenset({self.start}))
         
         dfa_transitions = {}

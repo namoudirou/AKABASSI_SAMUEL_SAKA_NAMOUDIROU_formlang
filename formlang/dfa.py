@@ -18,7 +18,6 @@ class DFA:
     def run(self, w: str):
         # TODO (E1.1) : partir de self.start, suivre self.transitions lettre par
         # lettre ; renvoyer None si une transition manque, sinon l'état atteint.
-        #raise NotImplementedError("DFA.run — à compléter (E1.1)")
         curr = self.start
         for c in w:
             curr = self.transitions.get((curr, c))
@@ -28,7 +27,6 @@ class DFA:
 
     def accepts(self, w: str) -> bool:
         # TODO (E1.1) : True ssi run(w) in self.accept.
-        #raise NotImplementedError("DFA.accepts — à compléter (E1.1)")
         res = self.run(w)
         return res is not None and res in self.accept
 
@@ -62,7 +60,6 @@ class DFA:
 
     def minimize(self) -> "DFA":
         # TODO (E1.2) : raffinement de partition (Moore).
-        #raise NotImplementedError("DFA.minimize — à compléter (E1.2)")
         states, trans = self._completed()
         
         # Partition initiale : séparer les finaux des non-finaux

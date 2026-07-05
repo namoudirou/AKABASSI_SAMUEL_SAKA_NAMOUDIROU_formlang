@@ -12,7 +12,6 @@ class SequentialFST:
 
     def transduce(self, w: str) -> str:
         # TODO (E1.4) : lettre par lettre, à partir de self.start.
-        #raise NotImplementedError("SequentialFST.transduce — à compléter (E1.4)")
         curr = self.start
         out = []
         for c in w:
@@ -40,7 +39,6 @@ def compose(t1: "SequentialFST", t2: "SequentialFST") -> "SequentialFST":
 def leet_fst() -> "SequentialFST":
     # TODO (E1.4) : un seul état 'q0' (final) ; 4/a 3/e 0/o 1/i 5/s ;
     # identité sinon (utiliser identity_on_missing=True).
-    #raise NotImplementedError("leet_fst — à compléter (E1.4)")
     mapping = {'4': 'a', '3': 'e', '0': 'o', '1': 'i', '5': 's'}
     transitions = {}
     for in_sym, out_sym in mapping.items():
