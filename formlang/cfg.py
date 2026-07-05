@@ -11,7 +11,41 @@ class CFG:
 
     def generate(self, max_len: int) -> set:
         # TODO (E2.2) : énumérer les mots TERMINAUX dérivables de longueur <= max_len.
-        raise NotImplementedError("CFG.generate — à compléter (E2.2)")
+        max_symbols = 2 * max_len + 2
+
+        results = set()
+        seen = set()
+        stack = [(self.start,)]
+
+        while stack:
+            form = stack.pop()
+            if form in seen:
+                continue
+            seen.add(form)
+
+            if len(form) > max_symbols:
+                continue  # forme trop grosse, on abandonne cette branche
+
+            nb_terminaux = sum(1 for s in form if s not in self.nonterminals)
+            if nb_terminaux > max_len:
+                continue  # déja trop long, inutile d'aller plus loin
+
+            # plus de non-terminal dans la forme -> c'est un mot fini
+            if all(s not in self.nonterminals for s in form):
+                mot = "".join(form)
+                if len(mot) <= max_len:
+                    results.add(mot)
+                continue
+
+            # sinon on developpe le premier non-terminal rencontré
+            idx = next(i for i, s in enumerate(form) if s in self.nonterminals)
+            nt = form[idx]
+            for prod in self.rules.get(nt, []):
+                new_form = form[:idx] + prod + form[idx + 1:]
+                if new_form not in seen:
+                    stack.append(new_form)
+
+        return results
 
 
 def balanced_cfg() -> "CFG":

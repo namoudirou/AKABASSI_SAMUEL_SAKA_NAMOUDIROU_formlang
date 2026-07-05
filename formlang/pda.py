@@ -10,7 +10,6 @@ class DelimiterPDA:
 
     def accepts(self, w: str) -> bool:
         # TODO (E2.1) : avec une pile (list).
-        #raise NotImplementedError("DelimiterPDA.accepts — à compléter (E2.1)")
         stack = []
         for c in w:
             if c in self.open:
