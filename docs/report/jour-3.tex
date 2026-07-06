@@ -1,0 +1,177 @@
+
+\chapter{Arbres (Jour 3) -- pivot}
+
+\section{Déterminisme de \texttt{morpho\_automaton} et \texttt{shield\_automaton}}
+
+Un automate d'arbres ascendant (BUTA) est \textbf{déterministe} s'il y a au plus une règle applicable pour chaque combinaison (symbole, états des enfants) ; autrement dit, pour un $(f, q_1,\dots,q_n)$ donné, il existe au plus un $q$ tel que
+\[
+f(q_1,\dots,q_n)\to q \in \Delta.
+\]
+
+Pour \texttt{morpho\_automaton} comme pour \texttt{shield\_automaton}, il suffit de vérifier la table $\Delta$ construite à l'exercice E3.2/E3.3 : chaque symbole (\texttt{prefix}, \texttt{root}, \texttt{suffix}, \texttt{nil}, \texttt{prefixes}, \texttt{rest}, \texttt{word} pour \texttt{morpho} ; \texttt{txt}, \texttt{frame}, \texttt{role}, \texttt{seq}, \texttt{sys} pour \texttt{shield}) n'a jamais deux règles définies pour la même combinaison d'états enfants. Concrètement, on construit ces automates comme des dictionnaires Python
+\[
+\{(\text{symbole}, (q_1,\ldots,q_n)) : q\},
+\]
+or un dictionnaire ne peut pas avoir deux valeurs pour une même clé. Le déterminisme est donc garanti \emph{par construction}, dès lors qu'on ne définit jamais deux fois la même clé.
+
+\textbf{Conséquence.} Comme l'automate est déterministe, il n'y a qu'un seul état possible à chaque noeud (pas de choix, pas de branches à explorer). L'exécution de \texttt{TreeAutomaton.run} (E3.1) visite chaque noeud de l'arbre exactement une fois, en parcours post-ordre, et calcule un unique état par noeud. Le coût est donc $O(n)$ où $n$ est le nombre de noeuds de l'arbre ; il n'y a pas d'explosion combinatoire comme dans le cas d'un automate non déterministe où plusieurs affectations d'états devraient être explorées.
+
+
+
+\section{La frontière ne suffit pas}
+
+Reprenons l'exemple de l'énoncé : deux arbres avec la même frontière (yield) \texttt{na pend}, mais des structures différentes.\\
+
+\textbf{Arbre 1 (PREFIXED)} — \texttt{na} est un préfixe, \texttt{pend} est la racine : Voir figure~\ref{fig:arbre-prefixed}
+
+\begin{figure}[h]
+	\centering
+	\begin{forest}
+		for tree={
+			draw,
+			rounded corners,
+			align=center,
+			parent anchor=south,
+			child anchor=north,
+			l sep=12mm,
+			s sep=8mm
+		}
+		[word
+		[prefixes
+		[prefix\\\texttt{"na"}]
+		]
+		[rest
+		[root\\\texttt{"pend"}]
+		]
+		]
+	\end{forest}
+	\caption{Arbre 1 (PREFIXED).}
+	\label{fig:arbre-prefixed}
+\end{figure}
+
+\textbf{Arbre 2 (SUFFIXED)} — \texttt{na} devient la racine, \texttt{pend} devient un suffixe : Voir figure~\ref{fig:arbre-suffixed}\\
+
+\begin{figure}[h]
+	\centering
+	\begin{forest}
+		for tree={
+			draw,
+			rounded corners,
+			align=center,
+			parent anchor=south,
+			child anchor=north,
+			l sep=12mm,
+			s sep=8mm
+		}
+		[word
+		[rest
+		[root\\\texttt{"na"}]
+		[suffixes
+		[suffix\\\texttt{"pend"}]
+		]
+		]
+		]
+	\end{forest}
+	\caption{Arbre 2 (SUFFIXED).}
+	\label{fig:arbre-suffixed}
+\end{figure}
+
+Les deux arbres, lus de gauche à droite (frontière), donnent exactement la même séquence de feuilles : \texttt{na pend}. Pourtant, ce sont deux structures morphologiques différentes (un mot préfixé contre un mot dont la racine apparaît en première position).
+
+\textbf{Pourquoi un AFD de mots ne peut pas les distinguer.} Un AFD ne lit que la séquence de symboles terminaux, dans l'ordre, sans aucune information sur leur organisation hiérarchique. Deux arbres ayant la même frontière produisent donc exactement la même chaîne en entrée de l'AFD, qui calcule nécessairement le même état final dans les deux cas. Il ne peut ni accepter l'un et rejeter l'autre, ni les classifier différemment. La structure de l'arbre est perdue lorsqu'on l'aplatit en une séquence. C'est précisément pourquoi on utilise un automate d'arbres : il exploite la structure complète et non la seule frontière.
+
+
+
+\section{Théorème du yield}
+
+\textbf{À montrer :} la frontière d'un mot morphologique accepté par \texttt{morpho\_automaton} est de la forme $p^*\,r\,s^*,$ c'est-à-dire zéro ou plusieurs préfixes, une racine, puis zéro ou plusieurs suffixes.
+
+La grammaire implicite de l'automate morphologique impose la structure suivante (visible dans les règles $\Delta$) :
+
+\begin{itemize}
+	\item \texttt{word} $\to$ \texttt{prefixes} \texttt{rest},
+	\item \texttt{prefixes} $\to$ \texttt{prefix} \texttt{prefixes} $\mid$ \texttt{nil} (liste chaînée de zéro ou plusieurs préfixes),
+	\item \texttt{rest} $\to$ \texttt{root} \texttt{suffixes},
+	\item \texttt{suffixes} $\to$ \texttt{suffix} \texttt{suffixes} $\mid$ \texttt{nil} (liste chaînée de zéro ou plusieurs suffixes).
+\end{itemize}
+
+En lisant les feuilles de gauche à droite d'un arbre accepté (racine dans $Q_f$, donc dans l'état \texttt{WORD}), on obtient successivement la liste des préfixes ($p^*$), une unique racine ($r$), puis la liste des suffixes ($s^*$). La frontière est donc bien de la forme $p^*\,r\,s^*$.
+
+\textbf{Lien avec le jour 1.} L'expression $p^*\,r\,s^*$ est une expression régulière ; le langage est donc régulier et reconnaissable par un AFD à trois états (lecture des préfixes, lecture de la racine, lecture des suffixes, plus éventuellement un état poubelle). On retrouve ainsi la même logique que l'AFD à 3 états du jour 1 (états \textit{A, B, C}) : une progression linéaire entre des étapes obligatoires. Ce résultat illustre l'énoncé du cours selon lequel l'ensemble des frontières d'un automate d'arbres régulier est un langage hors-contexte ; dans ce cas particulier, la structure est suffisamment simple pour que la frontière soit même régulière.
+
+
+
+\section{Réduplication et langages d'arbres réguliers}
+
+\textbf{Non}, la réduplication (copier une partie de la racine, par exemple \texttt{pend} $\rightarrow$ \texttt{pendpend}) n'engendre généralement pas un langage d'arbres régulier.
+
+L'argument classique repose sur le langage $\{ww \mid w \in \Sigma^*\},$ qui n'est pas régulier (et même pas hors-contexte). Par le lemme de pompage, toute décomposition $xyz$ d'un mot suffisamment long vérifiant $|xy|\le p$ place $y$ dans la première copie de $w$ ; en pompant ($xy^2z$), on décale la première moitié sans toucher à la seconde, ce qui casse la propriété << les deux moitiés sont identiques >>. Le mot pompé n'est plus de la forme $ww$.
+
+Le problème avec la réduplication morphologique, c'est qu'elle demande de \textbf{vérifier une égalité} entre deux sous-chaînes de longueur non bornée (la racine et sa copie) ; exactement le genre de contrainte que $ww$ pose. Un automate d'arbres régulier (au sens BUTA classique) calcule l'état d'un noeud uniquement à partir des états de ses enfants immédiats, sans mémoire globale pour << comparer >> deux branches arbitrairement éloignées l'une à l'autre. Il ne peut donc pas vérifier que deux sous-arbres arbitrairement grands sont des copies identiques.
+
+\textbf{Référence réelle :} C'est exactement l'observation de Culy (1985) sur le bambara : le vocabulaire du bambara contient des phénomènes de réduplication qui font sortir la langue de la classe hors-contexte (donc \textit{a fortiori} de la classe des langages d'arbres réguliers, qui est en un sens l'analogue << structurel >> du hors-contexte). C'est un argument linguistique célèbre utilisé pour montrer que certaines langues naturelles ne sont pas descriptibles par des grammaires hors-contexte.
+
+
+
+\section{Compression du hash-consing selon la famille de langues}
+
+\textbf{Résultats mesurés} (\texttt{python -m apps.morpho.measure\_compression}) :
+
+\begin{center}
+	\begin{tabular}{lccc}
+		\hline
+		Corpus & total & uniques & compression \\
+		\hline
+		isolant (baseline, racines nues) & 750 & 451 & 0,399 \\
+		agglutinant préfixant & 9150 & 1667 & 0,818 \\
+		agglutinant suffixant & 9150 & 2867 & 0,687 \\
+		\hline
+	\end{tabular}
+\end{center}
+
+\medskip
+
+\textbf{Interprétation :}
+
+Le corpus isolant (juste des racines, aucun affixe) a la compression la plus faible (0,399). C'est logique : chaque mot est un arbre quasiment plat, avec très peu de sous-structure répétée d'un mot à l'autre à part les noeuds $nil$ ; donc peu de matière à partager.
+
+Les deux corpus agglutinants ont une compression nettement plus forte, ce qui confirme l'intuition du cours : une langue agglutinante combine un petit nombre d'affixes avec un grand nombre de racines, donc les mêmes sous-arbres ($prefix("mu")$, $suffix("lar")$, etc.) reviennent énormément d'un mot à l'autre — parfait terrain pour le hash-consing.
+
+\textbf{Pourquoi le préfixant compresse mieux que le suffixant ici (0,818 vs 0,687) ?} Dans notre construction ($build\_word$), un préfixe se traduit par un seul niveau
+
+\[
+prefixes(prefix(p), nil())
+\]
+
+directement raccroché sous $word$, alors qu'un mot avec un suffixe reconstruit toute la branche
+
+\[
+rest(root(r), suffixes(suffix(s), nil()))
+\]
+
+; et cette branche $rest$ dépend de la racine $r$, qui elle change à chaque mot. Du coup les sous-arbres partagés côté suffixes sont plus petits/moins fréquents (juste le noeud $suffix(s)$ et le $nil$ terminal), alors que côté préfixes tout le sous-arbre
+
+\[
+prefixes(prefix(p), nil())
+\]
+
+est identique pour tous les mots qui partagent le même préfixe, indépendamment de la racine. C'est un effet de notre implémentation précise de $build\_word$, pas une propriété universelle du préfixage vs suffixage.
+
+\textbf{Lien avec la linguistique.} Le résultat va dans le sens attendu : une langue isolante comme l'anglais (peu de morphologie, un mot = souvent une seule unité) profite peu du partage structurel, alors qu'une langue agglutinante comme le turc ou le finnois (beaucoup d'affixes combinatoires sur peu de racines) profite énormément du hash-consing, puisque le nombre de sous-arbres \textit{distincts} reste petit même quand le nombre de mots explose.
+
+\textbf{NB :} Ces corpus sont \textbf{synthétiques} (générés par $corpora.py$, pas des vrais mots de langues réelles), donc les chiffres illustrent la mécanique du partage mais ne sont pas une mesure linguistique rigoureuse.
+
+
+
+\section{Bonus : P4.5, dangereux ET doublement encodé}
+
+\textbf{Fichiers :} $apps/shield/decomposer.py$, \textbf{fonctions} $enc\_automaton()$ et \\
+$dangerous\_and\_double\_encoded()$.
+
+\textbf{Test :} $tests/test\_tree.py::test\_shield\_double\_encodage\_P45$.
+
+$enc\_automaton$ compte les feuilles $enc$ d'un arbre (plafonné à 2, final
+si le compte atteint 2). En le combinant avec $shield\_automaton$ via
+$formlang.tree.product$ (E3.4), on obtient un automate qui accepte
+seulement les arbres à la fois dangereux ET doublement encodés ; exemple
+concret de la clôture par intersection des langages d'arbres réguliers.
