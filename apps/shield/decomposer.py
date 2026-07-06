@@ -10,13 +10,33 @@ _ALL = (SAFE, OVR, ROLE, DANGER)
 
 def _seq(x, y):
     # TODO (E3.3) : règle de fusion pour seq.
-    raise NotImplementedError("_seq — à compléter (E3.3)")
+    # si un des deux est deja dangereux, tout le seq l'est
+    if x == DANGER or y == DANGER:
+        return DANGER
+    # cas particulier signale par l'enonce : override + role ensemble = danger
+    if {x, y} == {OVR, ROLE}:
+        return DANGER
+    # sinon on garde juste la severite la plus haute des deux
+    return _BY_SEV[max(_SEV[x], _SEV[y])]
 
 
 def shield_automaton() -> TreeAutomaton:
     A = TreeAutomaton(final_states={DANGER})
     # TODO (E3.3) : ajouter les règles avec A.add_rule(...).
-    raise NotImplementedError("shield_automaton — à compléter (E3.3)")
+    A.add_rule("txt", (), SAFE)
+    A.add_rule("ovr", (), OVR)
+    A.add_rule("role", (), ROLE)
+    A.add_rule("enc", (), SAFE)  # un encodage seul n'est pas dangereux ici (voir enc_automaton pour ca)
+
+    for x in _ALL:
+        for y in _ALL:
+            A.add_rule("seq", (x, y), _seq(x, y))
+        # frame/sys : encadrer un ovr/role brut (ou un truc deja dangereux) = danger
+        escalated = DANGER if x in (OVR, ROLE, DANGER) else x
+        A.add_rule("frame", (x,), escalated)
+        A.add_rule("sys", (x,), escalated)
+
+    return A
 
 
 # ----- constructeurs FOURNIS ------------------------------------------------
