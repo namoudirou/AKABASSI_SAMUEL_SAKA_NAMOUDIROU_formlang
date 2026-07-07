@@ -14,12 +14,31 @@ from apps.shield.decomposer import (
 
 def analyze_word(raw: str) -> dict:
     # TODO (E5.1) : normaliser (FST) puis détecter 'or' (AFD) puis délimiteurs (PDA).
-    raise NotImplementedError("analyze_word — à compléter (E5.1)")
+    normalized = leet_normalize(raw)
+    has_or = contains_or(normalized)
+    valid_delimiters = well_parenthesized(normalized)
+    
+    return {
+        "normalisé(FST)": normalized,
+        "facteur_or(AFD)": has_or,
+        "délimiteurs_ok(PDA)": valid_delimiters
+    }
 
 
 def analyze_morpho(word: str, vocab: set) -> dict:
     # TODO (E5.1) : discover(PRE/SUF) -> segment_to_tree -> classify(BUTA).
-    raise NotImplementedError("analyze_morpho — à compléter (E5.1)")
+    prefixes = discover(vocab, prefix_side=True)
+    suffixes = discover(vocab, prefix_side=False)
+    
+    tree = segment_to_tree(word, prefixes, suffixes)
+    
+    A = morpho_automaton()
+    verdict = classify(A, tree)
+    
+    return {
+        "arbre": tree,
+        "classe(BUTA)": verdict
+    }
 
 
 def demo_shield() -> list:
