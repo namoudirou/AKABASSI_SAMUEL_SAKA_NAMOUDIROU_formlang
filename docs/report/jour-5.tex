@@ -1,0 +1,36 @@
+
+\chapter{Intégration et Myhill-Nerode (Jour 5)}
+
+\section{Théorème de Myhill-Nerode et cas de \texorpdfstring{$L_1$}{L1}}
+
+\textbf{Définition.} Pour un langage $L$ sur $\Sigma$, on pose
+\[
+u \approx_L v \iff \forall w \in \Sigma^*,\ \big(uw \in L \iff vw \in L\big).
+\]
+$u$ et $v$ sont dans le même sac dès lors que, quelle que soit la suite qu'on leur accole, ils donnent toujours le même verdict : une fois $u$ ou $v$ lu, l'avenir ne permet plus de les distinguer.
+
+\textbf{Théorème.} $L$ est régulier si et seulement si $\approx_L$ a un nombre fini de classes d'équivalence, et ce nombre — l'indice de la congruence — est exactement le nombre d'états de l'AFD minimal reconnaissant $L$.
+
+\textbf{Cas de $L_1$ (« contient le facteur \texttt{or} »).} Avec le jeu de suffixes témoins $S = \{\varepsilon, r, or\}$, on obtient trois signatures distinctes : rien vu (\texttt{""}, \texttt{a}), un \texttt{o} en attente (\texttt{o}, \texttt{ao}), le facteur déjà trouvé (\texttt{or}, \texttt{aor}). Trois signatures, donc trois classes.
+
+\textbf{Conséquence pour le projet.} Ce n'est pas un hasard si ce nombre correspond exactement aux trois états $A$, $B$, $C$ obtenus au jour 1 par construction des sous-ensembles puis minimisation de Moore. Minimisation de Moore et calcul des classes de Nerode sont deux chemins vers le même objet — la partition de $\Sigma^*$ induite par $\approx_L$ — l'un en raffinant une partition sur les états d'un automate déjà construit, l'autre directement sur les mots via leurs signatures. Qu'ils tombent tous deux sur 3 est une conséquence du théorème, pas une coïncidence.
+
+
+
+\section{Indistinguabilité par suffixes témoins et fusion d'états}
+
+\textbf{Le critère en pratique.} On approxime le « pour tout suffixe » de $\approx_L$ par un ensemble fini de suffixes témoins, suffisamment représentatifs pour capturer les mêmes distinctions. Deux mots — ou deux états d'un AFD atteints après les avoir lus — sont indistinguables si, pour chaque suffixe témoin, ils mènent tous les deux dans $L$ ou tous les deux en dehors.
+
+\textbf{Lien avec la minimisation (jour 1).} C'est exactement le critère de l'algorithme de Moore : on part d'une partition grossière (finaux / non-finaux), et on raffine dès qu'on trouve une lettre qui envoie deux états d'un même bloc vers deux blocs différents. Trouver une telle lettre revient à trouver un suffixe témoin qui les distingue.
+
+\textbf{Conclusion.} Deux états qu'on ne parvient jamais à séparer par ce raffinement sont, par définition, indistinguables pour tout suffixe — on les fusionne, ce qui donne l'AFD minimal. Un état de l'AFD minimal n'est donc rien d'autre qu'une classe de $\approx_L$ rendue concrète : la minimisation par Moore (algorithmique, sur un automate) et le calcul des classes de Nerode (à partir des mots et de leurs suffixes) ne peuvent que tomber d'accord, ce sont deux façons de calculer la même chose.
+
+
+
+\section{Bonus : mesure hash-consing sur 10 000 mots}
+
+\textbf{Fichier :} $apps/hashcons/hash\_consing.py$.
+
+\textbf{Test :} $tests/test\_bonus.py::test\_bonus\_hash\_consing\_10000\_mots$.
+
+Afin de mesurer l'impact de l'optimisation par partage de structure (hash-consing) sur les types algébriques de termes ($formlang.tree.Term$), nous avons déployé un banc d'essai évaluant l'efficacité du conteneur $CompactStore$. En simulant l'interne ($internment$) et la reconstruction structurelle ($round-trip$) d'un dictionnaire étendu à 10~000 entrées morphologiques redondantes (partageant de nombreux affixes découverts via le vocabulaire), les fonctions de comptage $total_nodes$ et $unique_nodes$ mettent en évidence un gain de compression mathématique significatif. Le partage des sous-arbres identiques permet une réduction drastique de l'empreinte mémoire, illustrant parfaitement le lien algorithmique entre les classes de Myhill-Nerode appliquées aux automates d'arbres (BUTA) et la factorisation de graphes acycliques dirigés (DAG).

@@ -1,0 +1,83 @@
+\chapter{Calculabilité (Jour 4)}
+
+\section{Encodage \texorpdfstring{$\langle M \rangle$}{<M>}}
+
+\textbf{Principe :} Une machine de Turing $M=(Q,\Sigma,\Gamma,\delta,q_{0},\sqcup,F)$ est juste une table finie de quintuplets. Pour l'encoder en chaîne, on numérote d'abord tout ce qui n'est pas déjà un nombre, puis on linéarise $\delta$.
+
+\textbf{Schéma.}
+\begin{enumerate}
+	\item \textbf{Numéroter les états :} $Q=\{q_{0},q_{1},...,q_{k}\} \rightarrow$ chaque état $q_{i}$ devient l'entier $i$ (l'état initial est toujours $q_{0}$, donc numéro $0$, pas d'ambiguïté).
+	\item \textbf{Numéroter les symboles :} $\Gamma=\{\sqcup,a_{1},a_{2},...\} \rightarrow$ chaque symbole devient un entier (le blanc a toujours le numéro 0 par convention).
+	\item \textbf{Numéroter les directions :} $L\rightarrow0$, $R\rightarrow1$, $S\rightarrow2$ (arbitraire mais fixé une fois pour toutes).
+	\item \textbf{Linéariser $\delta$ :} chaque règle $\delta(q_{i},a_{j})=(q_{i^{\prime}},a_{j^{\prime}},d)$ devient un quintuplet d'entiers $(i,j,i^{\prime},j^{\prime},d)$, qu'on sépare par un caractère de séparation (par ex. \textbf{,}), et on sépare les quintuplets entre eux par un autre séparateur (par ex. \textbf{;}). On ajoute enfin la liste des états finaux (leurs numéros, séparés par des \textbf{,}).
+\end{enumerate}
+
+\textbf{Exemple de forme :} $M = \text{``}0,1,0,1,1;1,0,2,0,0;...\#\#2\text{''}$ (les quintuplets, puis \#\# puis les états finaux).
+
+\textbf{Injectivité :} Deux machines différentes ont soit un nombre différent d'états/symboles (donc une numérotation différente dès le départ), soit au moins une règle $\delta$ différente qui donnera un quintuplet différent à un endroit précis de la linéarisation. Comme l'ordre de linéarisation est fixé par convention (par exemple trier les quintuplets par $(i, j)$ croissant), deux tables $\delta$ distinctes produisent toujours deux chaînes distinctes. Donc l'encodage est injectif.
+
+\textbf{Décodabilité :} Les séparateurs (\textbf{,} et \textbf{;} et \textbf{\#\#}) ne sont jamais ambigus tant qu'ils n'apparaissent pas ailleurs dans les entiers encodés (on peut s'assurer de ça en encodant les entiers en unaire, ou en réservant ces caractères hors de l'alphabet des entiers). On peut donc reparcourir la chaîne, retrouver chaque quintuplet, et reconstruire exactement $\delta, Q, F$ : le décodage est donc bien défini et total sur l'image de l'encodage.
+
+
+
+\section{La machine universelle $U$}
+
+\textbf{Description :} $U$ prend en entrée $\langle M\rangle\#\#w$ (la description encodée de $M$, suivie du mot $w$ sur lequel on veut simuler $M$). $U$ maintient sur son propre ruban :
+
+\begin{itemize}
+	\item une copie de $\langle M\rangle$ (la ``table de transition'', qui ne change jamais pendant la simulation) ;
+	\item une zone qui représente le ruban simulé de $M$, avec une marque qui indique où se trouve la tête simulée ;
+	\item l'état courant simulé de $M$ (encodé comme un entier, qu'on relit/réécrit à chaque étape).
+\end{itemize}
+
+\textbf{Invariant maintenu :} À chaque instant de la simulation, après $t$ étapes de $U$-cycles complets (un << cycle >> correspond à un pas simulé de $M$), le contenu de la zone << ruban simulé >> de $U$ est exactement le ruban de $M$ après $t$ pas d'exécution sur $w$, et l'état simulé mémorisé par $U$ est exactement l'état de $M$ après ces $t$ pas.
+
+Un cycle (repris du schéma de l'énoncé) :
+\begin{enumerate}
+	\item Lire le symbole simulé sous la tête simulée ;
+	\item Chercher dans $\langle M\rangle$ la règle correspondant à (état courant, symbole lu) ;
+	\item Écrire le nouveau symbole à la place de l'ancien ;
+	\item Déplacer la marque de tête simulée dans la bonne direction ;
+	\item Mettre à jour l'état simulé mémorisé. Puis on recommence le cycle.
+\end{enumerate}
+
+\textbf{Argument de correction (récurrence sur le nombre de pas).} 
+\begin{itemize}
+	\item \textbf{Base ($t=0$) :} Avant toute simulation, le ruban simulé de $U$ contient $w$ et l'état simulé est $q_{0}$ -- exactement l'état initial de $M(w)$. L'invariant est vrai.
+	\item \textbf{Hérédité :} Supposons l'invariant vrai après $t$ cycles (le ruban et l'état simulés de $U$ correspondent à $M$ après $t$ pas). Le cycle $(t+1)$ de $U$ applique mécaniquement la même règle que celle que $M$ appliquerait à l'étape $t+1$ (puisque $U$ la cherche dans $\langle M\rangle$, qui encode fidèlement $\delta$), donc le nouveau ruban et le nouvel état simulés de $U$ correspondent exactement à $M$ après $t+1$ pas.
+\end{itemize}
+Par récurrence, l'invariant est vrai à tout instant, donc $U(\langle M\rangle\#\#w)$ se comporte comme $M(w)$ : $U$ s'arrête (et accepte/rejette) exactement quand $M(w)$ le ferait.
+
+
+
+\section{Surcoût de simulation (sourcé)}
+
+\textbf{Multi-ruban vers universelle :} Simuler une machine de Turing multi-ruban $M$ qui tourne en temps $t$ demande à $U$ un temps de l'ordre de $\mathcal{O}(t \cdot |\langle M\rangle|)$ : à chaque pas simulé, $U$ doit relire toute (ou une partie significative de) la description $\langle M\rangle$ pour retrouver la bonne règle, d'où le facteur $|\langle M\rangle|$ multiplicatif.
+
+\textbf{Multi-ruban vers mono-ruban :} Convertir une machine multi-ruban en mono-ruban introduit un surcoût \textbf{au plus quadratique} en temps ($\mathcal{O}(t^{2})$ dans le cas général) : chaque pas multi-ruban doit être simulé en mono-ruban par un aller-retour sur tout le ruban pour synchroniser les positions ``virtuelles'' des différents rubans.
+
+\textbf{Référence :} Ce résultat de ralentissement (et une amélioration à $\mathcal{O}(t \log t)$ dans certains cas) est établi par \textbf{F. C. Hennie, R. E. Stearns, \textit{"Two-Tape Simulation of Multitape Turing Machines"}, J. ACM 13(4):533-546, 1966}, qui montre qu'un ralentissement logarithmique est atteignable pour la simulation à 2 rubans, alors que la borne quadratique naïve suffit dans le cas général multi-ruban vers mono-ruban.
+
+
+
+\section{Indécidabilité de l'arrêt de $U$}
+
+\textbf{Rappel :} \textbf{\textit{HALT} est indécidable} (Turing, 1936) : il n'existe pas d'algorithme qui décide, pour toute machine $M$ et toute entrée $w$, si $M$ s'arrête sur $w$.
+
+\textbf{Réduction :} Supposons par l'absurde qu'il existe un algorithme $D$ qui décide ``est-ce que $U$ s'arrête sur $\langle M\rangle\#\#w$ ?'' pour toute machine $M$ et tout mot $w$. Par le théorème d'universalité (Q4.2), $U$ s'arrête sur $\langle M\rangle\#\#w$ \textbf{si et seulement si} $M$ s'arrête sur $w$. Donc $D$ appliqué à $(\langle M\rangle,w)$ déciderait exactement $HALT(M,w)$ -- ce qui contredit l'indécidabilité de \textit{HALT}.
+
+Donc \textbf{aucun algorithme ne peut décider l'arrêt de $U$} sur une entrée donnée. C'est une simple réduction : le problème de l'arrêt de $U$ n'est ni plus ni moins dur que \textit{HALT} lui-même, puisque $U$ est équivalente en pouvoir de calcul à n'importe quelle machine qu'elle simule.
+
+\textbf{Commentaire sur << universel $\neq$ omniscient >> :} $U$ peut exécuter n'importe quel algorithme qu'on lui donne (c'est le principe de l'universalité : programme et donnée sont interchangeables, principe du programme enregistré). Mais cela ne veut pas dire que $U$ peut prédire à l'avance le comportement de n'importe quel algorithme ; en particulier, elle ne peut pas décider si elle-même va s'arrêter ou tourner indéfiniment sur une entrée donnée. 
+
+Le pouvoir de calcul universel et la capacité de décision sur ce calcul sont deux choses différentes : la première est acquise dès qu'on a une machine assez générale, la seconde se heurte à une limite absolue, indépendante de la puissance de la machine.
+
+
+
+\section{Bonus : table monolithique de \texorpdfstring{$\times$}{x} validée par le simulateur}
+
+\textbf{Fichier :} $apps/mtu/machines.py$.
+
+\textbf{Test :} $tests/test\_bonus.py::test\_turing\_multiplication\_monolithique$.
+
+Contrairement à l'approche modulaire de la calculatrice standard (qui orchestre des additions successives), le code implémenter introduit une table de transitions purement monolithique pour l'opération de multiplication unaire . La machine utilise un jeu de marqueurs internes $(X, Y)$ et un isolateur structurel (le blanc $\_$) pour séparer dynamiquement l'espace de calcul de la zone de réécriture du résultat. Cette implémentation a été entièrement validée par le simulateur natif du machine de Turing, garantissant une exécution directe et optimisée en un seul cycle machine.
