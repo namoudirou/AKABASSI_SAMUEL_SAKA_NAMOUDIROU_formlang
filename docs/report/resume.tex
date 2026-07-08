@@ -1,3 +1,35 @@
 \chapter*{Résumé}
 \addcontentsline{toc}{chapter}{Résumé}
-...
+
+Le projet \texttt{formlang} implémente, à travers une bibliothèque unique
+(\texttt{formlang/}) réutilisée par quatre applications distinctes
+(\texttt{apps/morpho}, \texttt{apps/shield}, \texttt{apps/hashcons},
+\texttt{apps/mtu}), les cinq étages de la hiérarchie de Chomsky (automates finis et transducteurs, automates à pile et grammaires
+hors-contexte, automates d'arbres, machines de Turing et machine
+universelle) afin d'illustrer, à chaque étage, comment l'augmentation du
+pouvoir de reconnaissance d'un langage s'accompagne d'un besoin de mémoire
+croissant, jusqu'à la limite ultime posée par l'indécidabilité.
+
+\textbf{Architecture en une phrase :} Un cœur commun de structures
+formelles (\texttt{formlang}) est \emph{instancié}, jamais réécrit, par
+quatre applications concrètes (analyse morphologique, détection
+structurelle de type pare-feu, partage de structure par hash-consing,
+interprétation universelle de machines de Turing), le tout assemblé en
+bout en bout par \texttt{pipeline.py}.
+
+\textbf{Résultat global des tests.}
+\begin{verbatim}
+	$ pytest -q
+	................................                                        [100%]
+	32 passed in 2.48s
+\end{verbatim}
+
+Sur les 32 tests passés, 28 correspondent aux exercices obligatoires des
+cinq journées (\texttt{test\_calc.py}, \texttt{test\_cfg\_nerode.py}, \texttt{test\_hashcons.py}, \texttt{test\_pipeline.py}, \texttt{test\_regular.py}, \texttt{test\_tree.py}, \texttt{test\_turing.py}). Les 4 tests restants
+sont regroupés dans un fichier dédié \texttt{tests/test\_bonus.py}, créé
+spécifiquement pour isoler et mettre en évidence les fonctionnalités
+bonus qui ne disposaient pas déjà d'un test dans le squelette fourni
+(construction de Thompson, reconnaissance par CYK, table monolithique de $\times$ validée par le simulateur et mesure du hash-consing sur 10 000 mots). Les autres bonus (minimisation BUTA au produit, P4.5, etc.) étant, eux, directement
+couverts par les tests existants du jour concerné. Le détail de chaque
+bonus, son emplacement dans le code et le test associé sont précisés
+dans les sections correspondantes du présent rapport.
