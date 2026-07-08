@@ -14,6 +14,12 @@
 \usepackage{caption}
 \usepackage{float}
 \usepackage[hypertexnames=false]{hyperref}
+\hypersetup{
+	colorlinks=true,       % Active la coloration des liens (supprime les cadres)
+	linkcolor=blue,        % Couleur des liens internes (sections, tables des matières)
+	urlcolor=cyan,         % Couleur des liens internet (URL)
+	citecolor=green        % Couleur des citations bibliographiques
+}
 \usepackage{geometry}
 \geometry{margin=2.5cm}
 \usepackage{parskip}
@@ -25,7 +31,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\tiny \leftmark}
-\fancyhead[R]{\scriptsize \rightmark}
+%\fancyhead[R]{\scriptsize \rightmark}
 \fancyfoot[C]{\thepage}
 
 % style des titres de chapitre
@@ -41,7 +47,7 @@
 %\printglossaries
 
 % commandes utiles
-\newcommand{\ReportTitle}{Rapport de projet -- Master 1 : formlang}
+\newcommand{\ReportTitle}{Rapport de projet : formlang}
 \newcommand{\University}{IFRI - UAC}
 \newcommand{\Year}{2025--2026}
 

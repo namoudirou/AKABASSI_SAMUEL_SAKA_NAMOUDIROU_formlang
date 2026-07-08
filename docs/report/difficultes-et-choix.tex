@@ -2,7 +2,7 @@
 
 \section{Choix de conception}
 
-\paragraph{Minimisation (\texttt{DFA.minimize}).}
+\paragraph{Minimisation (\texttt{DFA.minimize}) :}
 On a choisi de compléter l'automate (ajout d'un état puits \texttt{\_\_sink\_\_}
 via \texttt{\_completed()}) avant de lancer le raffinement de partitions.
 Sans cette étape, un automate partiel donne des partitions fausses : deux
@@ -10,7 +10,7 @@ Sans cette étape, un automate partiel donne des partitions fausses : deux
 réalité mener à des situations différentes dès qu'on tombe sur une
 transition manquante.
 
-\paragraph{Génération bornée (\texttt{CFG.generate}).}
+\paragraph{Génération bornée (\texttt{CFG.generate}) :}
 La grammaire $S \to SS \mid \dots$ peut produire des formes purement
 non-terminales ($S$, $SS$, $SSS$, \dots) qui ont zéro terminal et ne sont
 donc jamais éliminées si on ne borne que le nombre de terminaux. On a
@@ -18,7 +18,7 @@ ajouté une borne supplémentaire sur la taille totale de la forme
 ($2\cdot\texttt{max\_len}+2$), ce qui élague ces branches sans retirer
 aucun mot de longueur $\le$ \texttt{max\_len}.
 
-\paragraph{Encodage $\langle M\rangle$ en JSON (\texttt{utm.py}).}
+\paragraph{Encodage $\langle M\rangle$ en JSON (\texttt{utm.py}) :}
 Plutôt qu'un format texte fait main avec des séparateurs \texttt{,}
 \texttt{;} \texttt{\#\#}, on a choisi de sérialiser la table de
 transitions en JSON (\texttt{json.dumps}/\texttt{json.loads}). Ça
@@ -29,7 +29,7 @@ coller au plus près de la définition théorique -- un compromis qu'on juge
 raisonnable puisque l'objectif du TP est de démontrer le principe
 (programme enregistré), pas d'optimiser la taille de l'encodage.
 
-\paragraph{\texttt{UniversalInterpreter} minimal.}
+\paragraph{\texttt{UniversalInterpreter} minimal :}
 Conformément à la contrainte du jour 4 (<< ne pas réécrire de boucle de
 MT >>), \texttt{UniversalInterpreter.run} se limite à encoder la machine
 puis déléguer à \texttt{UniversalTM.run} — deux lignes de code, aucune
@@ -39,7 +39,7 @@ logique de simulation dupliquée.
 
 \section{Difficultés rencontrées}
 
-\paragraph{Grammaire CNF incomplète pour le bonus CYK.}
+\paragraph{Grammaire CNF incomplète pour le bonus CYK :}
 La première version de la grammaire en forme normale de Chomsky
 (\texttt{balanced\_cfg\_cnf}) ne gérait pas le cas d'un contenu vide entre
 délimiteurs (\texttt{"[]"}, \texttt{"()"}), l'absence de règle
@@ -48,7 +48,7 @@ faisait échouer \texttt{cyk\_accepts} sur des mots pourtant valides comme
 \texttt{"([])"}. Corrigé par l'ajout de deux règles dédiées
 $S \to LB\,RB$ et $S \to LP\,RP$.
 
-\paragraph{Frontière vs structure (jour 3).}
+\paragraph{Frontière vs structure (jour 3) :}
 La distinction entre un AFD de mots (qui ne voit que la frontière d'un
 arbre) et un automate d'arbres (qui voit la structure complète) n'était
 pas évidente au premier abord ; le contre-exemple à deux arbres de même

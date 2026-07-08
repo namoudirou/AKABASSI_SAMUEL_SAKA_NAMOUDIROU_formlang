@@ -3,13 +3,13 @@
 
 \section{Preuve de non-régularité de \texorpdfstring{$D = \{[^n]^n \mid n \ge 0\}$}{D} (pompage)}
 
-\textbf{Énoncé du lemme.} Si $L$ est régulier, il existe $p \ge 1$ (la ``constante de pompage'') tel que tout mot $w \in L$ avec $|w| \ge p$ peut se découper en $w = xyz$ avec $|xy| \le p$, $y \neq \varepsilon$, et $xy^iz \in L$ pour tout $i \ge 0$.
+\textbf{Énoncé du lemme :} Si $L$ est régulier, il existe $p \ge 1$ (la << constante de pompage >>) tel que tout mot $w \in L$ avec $|w| \ge p$ peut se découper en $w = xyz$ avec $|xy| \le p$, $y \neq \varepsilon$, et $xy^iz \in L$ pour tout $i \ge 0$.
 
 \textbf{Supposons par l'absurde que $D$ soit régulier.} Soit $p$ la constante donnée par le lemme. Choisissons $w = [^p]^p$ (bien dans $D$, et $|w| = 2p \ge p$).
 
 Le lemme nous garantit une découpe $w = xyz$ avec $|xy| \le p$ et $y \neq \varepsilon$. Comme les $p$ premiers caractères de $w$ sont tous des $[$, et que $|xy| \le p$, le bloc $xy$ est entièrement contenu dans la zone des $[$. Donc $y$ est composé uniquement de $[$ : $y = [^k$ avec $k \ge 1$ (puisque $y \neq \varepsilon$).
 
-\textbf{Discussion de toutes les découpes admissibles.} Peu importe où exactement $x$ et $y$ se coupent à l'intérieur des $p$ premiers $[$ (il y a plusieurs découpes possibles), la conclusion est toujours la même : $y$ ne contient que des $[$, jamais de $]$, parce que la frontière $|xy|\le p$ nous interdit d'atteindre le premier $]$ (qui est à la position $p+1$).
+\textbf{Discussion de toutes les découpes admissibles :} Peu importe où exactement $x$ et $y$ se coupent à l'intérieur des $p$ premiers $[$ (il y a plusieurs découpes possibles), la conclusion est toujours la même : $y$ ne contient que des $[$, jamais de $]$, parce que la frontière $|xy|\le p$ nous interdit d'atteindre le premier $]$ (qui est à la position $p+1$).
 
 Pompons avec $i = 2$ :
 \[
@@ -20,7 +20,7 @@ Ce mot a $p+k$ symboles $[$ et seulement $p$ symboles $]$, avec $k \ge 1$. Donc 
 
 \textbf{Contradiction} avec le lemme, qui exigeait $xy^2z \in D$. Donc $D$ n'est pas régulier. $\blacksquare$
 
-\textbf{Conséquence pour le projet.} Le \texttt{SingularityDetector} du jour 1 est un AFD, donc il ne reconnaît que des langages réguliers. Il ne peut donc pas, à lui seul, vérifier qu'une imbrication de délimiteurs est bien formée — un automate fini n'a pas la mémoire nécessaire pour ``compter'' une profondeur non bornée. C'est exactement pour ça qu'on introduit la pile (PDA) au jour 2 : elle offre une mémoire non bornée, ce qui manque structurellement à l'AFD.
+\textbf{Conséquence pour le projet :} Le \texttt{SingularityDetector} du jour 1 est un AFD, donc il ne reconnaît que des langages réguliers. Il ne peut donc pas, à lui seul, vérifier qu'une imbrication de délimiteurs est bien formée — un automate fini n'a pas la mémoire nécessaire pour << compter >> une profondeur non bornée. C'est exactement pour ça qu'on introduit la pile (PDA) au jour 2 : elle offre une mémoire non bornée, ce qui manque structurellement à l'AFD.
 
 
 
@@ -64,7 +64,7 @@ S \to S\,S \to (S\,S)\,S \to (a\,a)\,a
 
 Les deux arbres produisent le même mot \texttt{aaa} mais avec une structure de regroupement différente $\Rightarrow$ $G$ est bien ambiguë.
 
-\textbf{Grammaire non ambiguë équivalente.} On force une structure ``liste'' : un $S$ est soit un seul terme $T$, soit un terme suivi d'un $S$ (associativité à droite imposée, plus de choix possible) :
+\textbf{Grammaire non ambiguë équivalente :} On force une structure << liste >> : un $S$ est soit un seul terme $T$, soit un terme suivi d'un $S$ (associativité à droite imposée, plus de choix possible) :
 
 \[
 \begin{aligned}

@@ -4,7 +4,7 @@
 
 \textbf{Principe :} Une machine de Turing $M=(Q,\Sigma,\Gamma,\delta,q_{0},\sqcup,F)$ est juste une table finie de quintuplets. Pour l'encoder en chaîne, on numérote d'abord tout ce qui n'est pas déjà un nombre, puis on linéarise $\delta$.
 
-\textbf{Schéma.}
+\textbf{Schéma}
 \begin{enumerate}
 	\item \textbf{Numéroter les états :} $Q=\{q_{0},q_{1},...,q_{k}\} \rightarrow$ chaque état $q_{i}$ devient l'entier $i$ (l'état initial est toujours $q_{0}$, donc numéro $0$, pas d'ambiguïté).
 	\item \textbf{Numéroter les symboles :} $\Gamma=\{\sqcup,a_{1},a_{2},...\} \rightarrow$ chaque symbole devient un entier (le blanc a toujours le numéro 0 par convention).
@@ -25,7 +25,7 @@
 \textbf{Description :} $U$ prend en entrée $\langle M\rangle\#\#w$ (la description encodée de $M$, suivie du mot $w$ sur lequel on veut simuler $M$). $U$ maintient sur son propre ruban :
 
 \begin{itemize}
-	\item une copie de $\langle M\rangle$ (la ``table de transition'', qui ne change jamais pendant la simulation) ;
+	\item une copie de $\langle M\rangle$ (la << table de transition >>, qui ne change jamais pendant la simulation) ;
 	\item une zone qui représente le ruban simulé de $M$, avec une marque qui indique où se trouve la tête simulée ;
 	\item l'état courant simulé de $M$ (encodé comme un entier, qu'on relit/réécrit à chaque étape).
 \end{itemize}
@@ -41,7 +41,7 @@ Un cycle (repris du schéma de l'énoncé) :
 	\item Mettre à jour l'état simulé mémorisé. Puis on recommence le cycle.
 \end{enumerate}
 
-\textbf{Argument de correction (récurrence sur le nombre de pas).} 
+\textbf{Argument de correction (récurrence sur le nombre de pas)} 
 \begin{itemize}
 	\item \textbf{Base ($t=0$) :} Avant toute simulation, le ruban simulé de $U$ contient $w$ et l'état simulé est $q_{0}$ -- exactement l'état initial de $M(w)$. L'invariant est vrai.
 	\item \textbf{Hérédité :} Supposons l'invariant vrai après $t$ cycles (le ruban et l'état simulés de $U$ correspondent à $M$ après $t$ pas). Le cycle $(t+1)$ de $U$ applique mécaniquement la même règle que celle que $M$ appliquerait à l'étape $t+1$ (puisque $U$ la cherche dans $\langle M\rangle$, qui encode fidèlement $\delta$), donc le nouveau ruban et le nouvel état simulés de $U$ correspondent exactement à $M$ après $t+1$ pas.
@@ -54,7 +54,7 @@ Par récurrence, l'invariant est vrai à tout instant, donc $U(\langle M\rangle\
 
 \textbf{Multi-ruban vers universelle :} Simuler une machine de Turing multi-ruban $M$ qui tourne en temps $t$ demande à $U$ un temps de l'ordre de $\mathcal{O}(t \cdot |\langle M\rangle|)$ : à chaque pas simulé, $U$ doit relire toute (ou une partie significative de) la description $\langle M\rangle$ pour retrouver la bonne règle, d'où le facteur $|\langle M\rangle|$ multiplicatif.
 
-\textbf{Multi-ruban vers mono-ruban :} Convertir une machine multi-ruban en mono-ruban introduit un surcoût \textbf{au plus quadratique} en temps ($\mathcal{O}(t^{2})$ dans le cas général) : chaque pas multi-ruban doit être simulé en mono-ruban par un aller-retour sur tout le ruban pour synchroniser les positions ``virtuelles'' des différents rubans.
+\textbf{Multi-ruban vers mono-ruban :} Convertir une machine multi-ruban en mono-ruban introduit un surcoût \textbf{au plus quadratique} en temps ($\mathcal{O}(t^{2})$ dans le cas général) : chaque pas multi-ruban doit être simulé en mono-ruban par un aller-retour sur tout le ruban pour synchroniser les positions << virtuelles >> des différents rubans.
 
 \textbf{Référence :} Ce résultat de ralentissement (et une amélioration à $\mathcal{O}(t \log t)$ dans certains cas) est établi par \textbf{F. C. Hennie, R. E. Stearns, \textit{"Two-Tape Simulation of Multitape Turing Machines"}, J. ACM 13(4):533-546, 1966}, qui montre qu'un ralentissement logarithmique est atteignable pour la simulation à 2 rubans, alors que la borne quadratique naïve suffit dans le cas général multi-ruban vers mono-ruban.
 
@@ -64,7 +64,7 @@ Par récurrence, l'invariant est vrai à tout instant, donc $U(\langle M\rangle\
 
 \textbf{Rappel :} \textbf{\textit{HALT} est indécidable} (Turing, 1936) : il n'existe pas d'algorithme qui décide, pour toute machine $M$ et toute entrée $w$, si $M$ s'arrête sur $w$.
 
-\textbf{Réduction :} Supposons par l'absurde qu'il existe un algorithme $D$ qui décide ``est-ce que $U$ s'arrête sur $\langle M\rangle\#\#w$ ?'' pour toute machine $M$ et tout mot $w$. Par le théorème d'universalité (Q4.2), $U$ s'arrête sur $\langle M\rangle\#\#w$ \textbf{si et seulement si} $M$ s'arrête sur $w$. Donc $D$ appliqué à $(\langle M\rangle,w)$ déciderait exactement $HALT(M,w)$ -- ce qui contredit l'indécidabilité de \textit{HALT}.
+\textbf{Réduction :} Supposons par l'absurde qu'il existe un algorithme $D$ qui décide << est-ce que $U$ s'arrête sur $\langle M\rangle\#\#w$ ? >> pour toute machine $M$ et tout mot $w$. Par le théorème d'universalité (Q4.2), $U$ s'arrête sur $\langle M\rangle\#\#w$ \textbf{si et seulement si} $M$ s'arrête sur $w$. Donc $D$ appliqué à $(\langle M\rangle,w)$ déciderait exactement $HALT(M,w)$ -- ce qui contredit l'indécidabilité de \textit{HALT}.
 
 Donc \textbf{aucun algorithme ne peut décider l'arrêt de $U$} sur une entrée donnée. C'est une simple réduction : le problème de l'arrêt de $U$ n'est ni plus ni moins dur que \textit{HALT} lui-même, puisque $U$ est équivalente en pouvoir de calcul à n'importe quelle machine qu'elle simule.
 

@@ -14,7 +14,7 @@ Pour \texttt{morpho\_automaton} comme pour \texttt{shield\_automaton}, il suffit
 \]
 or un dictionnaire ne peut pas avoir deux valeurs pour une même clé. Le déterminisme est donc garanti \emph{par construction}, dès lors qu'on ne définit jamais deux fois la même clé.
 
-\textbf{Conséquence.} Comme l'automate est déterministe, il n'y a qu'un seul état possible à chaque noeud (pas de choix, pas de branches à explorer). L'exécution de \texttt{TreeAutomaton.run} (E3.1) visite chaque noeud de l'arbre exactement une fois, en parcours post-ordre, et calcule un unique état par noeud. Le coût est donc $O(n)$ où $n$ est le nombre de noeuds de l'arbre ; il n'y a pas d'explosion combinatoire comme dans le cas d'un automate non déterministe où plusieurs affectations d'états devraient être explorées.
+\textbf{Conséquence :} Comme l'automate est déterministe, il n'y a qu'un seul état possible à chaque noeud (pas de choix, pas de branches à explorer). L'exécution de \texttt{TreeAutomaton.run} (E3.1) visite chaque noeud de l'arbre exactement une fois, en parcours post-ordre, et calcule un unique état par noeud. Le coût est donc $O(n)$ où $n$ est le nombre de noeuds de l'arbre ; il n'y a pas d'explosion combinatoire comme dans le cas d'un automate non déterministe où plusieurs affectations d'états devraient être explorées.
 
 
 
@@ -78,7 +78,7 @@ Reprenons l'exemple de l'énoncé : deux arbres avec la même frontière (yield)
 
 Les deux arbres, lus de gauche à droite (frontière), donnent exactement la même séquence de feuilles : \texttt{na pend}. Pourtant, ce sont deux structures morphologiques différentes (un mot préfixé contre un mot dont la racine apparaît en première position).
 
-\textbf{Pourquoi un AFD de mots ne peut pas les distinguer.} Un AFD ne lit que la séquence de symboles terminaux, dans l'ordre, sans aucune information sur leur organisation hiérarchique. Deux arbres ayant la même frontière produisent donc exactement la même chaîne en entrée de l'AFD, qui calcule nécessairement le même état final dans les deux cas. Il ne peut ni accepter l'un et rejeter l'autre, ni les classifier différemment. La structure de l'arbre est perdue lorsqu'on l'aplatit en une séquence. C'est précisément pourquoi on utilise un automate d'arbres : il exploite la structure complète et non la seule frontière.
+\textbf{Pourquoi un AFD de mots ne peut pas les distinguer ?} Un AFD ne lit que la séquence de symboles terminaux, dans l'ordre, sans aucune information sur leur organisation hiérarchique. Deux arbres ayant la même frontière produisent donc exactement la même chaîne en entrée de l'AFD, qui calcule nécessairement le même état final dans les deux cas. Il ne peut ni accepter l'un et rejeter l'autre, ni les classifier différemment. La structure de l'arbre est perdue lorsqu'on l'aplatit en une séquence. C'est précisément pourquoi on utilise un automate d'arbres : il exploite la structure complète et non la seule frontière.
 
 
 
@@ -97,7 +97,7 @@ La grammaire implicite de l'automate morphologique impose la structure suivante 
 
 En lisant les feuilles de gauche à droite d'un arbre accepté (racine dans $Q_f$, donc dans l'état \texttt{WORD}), on obtient successivement la liste des préfixes ($p^*$), une unique racine ($r$), puis la liste des suffixes ($s^*$). La frontière est donc bien de la forme $p^*\,r\,s^*$.
 
-\textbf{Lien avec le jour 1.} L'expression $p^*\,r\,s^*$ est une expression régulière ; le langage est donc régulier et reconnaissable par un AFD à trois états (lecture des préfixes, lecture de la racine, lecture des suffixes, plus éventuellement un état poubelle). On retrouve ainsi la même logique que l'AFD à 3 états du jour 1 (états \textit{A, B, C}) : une progression linéaire entre des étapes obligatoires. Ce résultat illustre l'énoncé du cours selon lequel l'ensemble des frontières d'un automate d'arbres régulier est un langage hors-contexte ; dans ce cas particulier, la structure est suffisamment simple pour que la frontière soit même régulière.
+\textbf{Lien avec le jour 1 :} L'expression $p^*\,r\,s^*$ est une expression régulière ; le langage est donc régulier et reconnaissable par un AFD à trois états (lecture des préfixes, lecture de la racine, lecture des suffixes, plus éventuellement un état poubelle). On retrouve ainsi la même logique que l'AFD à 3 états du jour 1 (états \textit{A, B, C}) : une progression linéaire entre des étapes obligatoires. Ce résultat illustre l'énoncé du cours selon lequel l'ensemble des frontières d'un automate d'arbres régulier est un langage hors-contexte ; dans ce cas particulier, la structure est suffisamment simple pour que la frontière soit même régulière.
 
 
 
@@ -117,7 +117,10 @@ Le problème avec la réduplication morphologique, c'est qu'elle demande de \tex
 
 \textbf{Résultats mesurés} (\texttt{python -m apps.morpho.measure\_compression}) :
 
-\begin{center}
+\begin{table}[h!]
+	\centering
+	\caption{Résultats de la compression}
+	\label{tab:c3-resultats-compression}
 	\begin{tabular}{lccc}
 		\hline
 		Corpus & total & uniques & compression \\
@@ -127,13 +130,11 @@ Le problème avec la réduplication morphologique, c'est qu'elle demande de \tex
 		agglutinant suffixant & 9150 & 2867 & 0,687 \\
 		\hline
 	\end{tabular}
-\end{center}
+\end{table}
 
 \medskip
 
-\textbf{Interprétation :}
-
-Le corpus isolant (juste des racines, aucun affixe) a la compression la plus faible (0,399). C'est logique : chaque mot est un arbre quasiment plat, avec très peu de sous-structure répétée d'un mot à l'autre à part les noeuds $nil$ ; donc peu de matière à partager.
+\textbf{Interprétation :} Le corpus isolant (juste des racines, aucun affixe) a la compression la plus faible (0,399). C'est logique : chaque mot est un arbre quasiment plat, avec très peu de sous-structure répétée d'un mot à l'autre à part les noeuds $nil$ ; donc peu de matière à partager.
 
 Les deux corpus agglutinants ont une compression nettement plus forte, ce qui confirme l'intuition du cours : une langue agglutinante combine un petit nombre d'affixes avec un grand nombre de racines, donc les mêmes sous-arbres ($prefix("mu")$, $suffix("lar")$, etc.) reviennent énormément d'un mot à l'autre — parfait terrain pour le hash-consing.
 
@@ -157,7 +158,7 @@ prefixes(prefix(p), nil())
 
 est identique pour tous les mots qui partagent le même préfixe, indépendamment de la racine. C'est un effet de notre implémentation précise de $build\_word$, pas une propriété universelle du préfixage vs suffixage.
 
-\textbf{Lien avec la linguistique.} Le résultat va dans le sens attendu : une langue isolante comme l'anglais (peu de morphologie, un mot = souvent une seule unité) profite peu du partage structurel, alors qu'une langue agglutinante comme le turc ou le finnois (beaucoup d'affixes combinatoires sur peu de racines) profite énormément du hash-consing, puisque le nombre de sous-arbres \textit{distincts} reste petit même quand le nombre de mots explose.
+\textbf{Lien avec la linguistique :} Le résultat va dans le sens attendu : une langue isolante comme l'anglais (peu de morphologie, un mot = souvent une seule unité) profite peu du partage structurel, alors qu'une langue agglutinante comme le turc ou le finnois (beaucoup d'affixes combinatoires sur peu de racines) profite énormément du hash-consing, puisque le nombre de sous-arbres \textit{distincts} reste petit même quand le nombre de mots explose.
 
 \textbf{NB :} Ces corpus sont \textbf{synthétiques} (générés par $corpora.py$, pas des vrais mots de langues réelles), donc les chiffres illustrent la mécanique du partage mais ne sont pas une mesure linguistique rigoureuse.
 
