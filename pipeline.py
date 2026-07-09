@@ -63,8 +63,9 @@ def main(argv=None):
         for k, v in analyze_word(args.word).items():
             print(f"{k:>22} : {v}")
     if args.morpho:
-        from apps.morpho.corpora import corpus_A
-        print(analyze_morpho(args.morpho, set(corpus_A())))
+        from apps.morpho.corpora import corpus_A, corpus_B
+        vocab = set(corpus_A()) | set(corpus_B())
+        print(analyze_morpho(args.morpho, vocab))
     if not args.word and not args.morpho:
         print("== démo Shield (AttackDecomposer) ==")
         for name, blocked in demo_shield():
