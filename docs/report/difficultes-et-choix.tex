@@ -39,6 +39,14 @@ logique de simulation dupliquée.
 
 \section{Difficultés rencontrées}
 
+\paragraph{Compréhension des notions théoriques :}
+Certaines notions ont demandé plusieurs relectures : la construction des
+sous-ensembles, la rigueur du lemme de pompage (discuter \emph{toutes}
+les découpes $xyz$), la distinction frontière/structure des automates
+d'arbres, et l'argument de correction de la machine universelle par
+récurrence. Les réunions de binôme ont permis de lever ces points, ce qui
+restait flou pour l'un étant souvent plus clair pour l'autre.
+
 \paragraph{Grammaire CNF incomplète pour le bonus CYK :}
 La première version de la grammaire en forme normale de Chomsky
 (\texttt{balanced\_cfg\_cnf}) ne gérait pas le cas d'un contenu vide entre
@@ -56,3 +64,11 @@ frontière (\textsc{Prefixed} vs \textsc{Suffixed} sur \texttt{na pend})
 a été utile pour se convaincre concrètement qu'un automate de mots ne
 peut pas capturer cette distinction, avant même d'écrire le code des
 automates d'arbres.
+
+\paragraph{Écriture du code, erreurs et bogues :}
+Au-delà des difficultés déjà détaillées, on a rencontré des erreurs plus ordinaires :
+oublis de cas limites (mot vide, ensembles vides), confusion entre
+\texttt{None} et \texttt{REJECT} comme valeurs de rejet selon les
+modules, et boucles infinies sur \texttt{SUB} avant l'ajout du garde-fou
+\texttt{max\_steps}. L'exécution systématique de \texttt{pytest} après
+chaque modification a permis de les corriger rapidement.
