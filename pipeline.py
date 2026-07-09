@@ -54,6 +54,24 @@ def demo_shield() -> list:
     return [(name, is_blocked(A, t)) for name, t in cases.items()]
 
 
+def pretty_tree(t, indent: int = 0) -> str:
+    """Affiche un Term sous forme d'arbre indente, lisible.
+    Ex: word
+          prefixes
+            prefix(mu)
+            nil
+          rest
+            root(fafak)
+            nil
+    """
+    pad = "  " * indent
+    label_part = f"({t.label})" if t.label is not None else ""
+    lines = [f"{pad}{t.symbol}{label_part}"]
+    for child in t.children:
+        lines.append(pretty_tree(child, indent + 1))
+    return "\n".join(lines)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Pipeline formlang")
     p.add_argument("--word")
@@ -65,7 +83,10 @@ def main(argv=None):
     if args.morpho:
         from apps.morpho.corpora import corpus_A, corpus_B
         vocab = set(corpus_A()) | set(corpus_B())
-        print(analyze_morpho(args.morpho, vocab))
+        result = analyze_morpho(args.morpho, vocab)
+        print(f"classe(BUTA) : {result['classe(BUTA)']}")
+        print("arbre :")
+        print(pretty_tree(result["arbre"]))
     if not args.word and not args.morpho:
         print("== démo Shield (AttackDecomposer) ==")
         for name, blocked in demo_shield():
